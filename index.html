@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lingo Haus — English Exam (Lectures 1–3)</title>
+<style>
+:root{--navy:#0a2342;--orange:#f57c00;--cream:#fff8ec;--ink:#1c2733;--muted:#5b6b7a;--line:#e3d9c8;--ok:#1e7d4f}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#0a2342 0,#0a2342 190px,#f4efe4 190px);color:var(--ink)}
+.wrap{max-width:820px;margin:0 auto;padding:18px 14px 60px}
+header{color:#fff;text-align:center;padding:14px 6px 22px}
+.logo{width:74px;height:74px;margin:0 auto 8px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;border:4px solid #fff}
+header h1{margin:4px 0;font-size:30px;letter-spacing:.5px}
+header h1 span{color:var(--orange)}
+header p{margin:2px 0;color:#dbe6f2;font-size:15px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 4px 18px rgba(10,35,66,.08)}
+.card h2{margin:0 0 6px;color:var(--navy);font-size:21px}
+.card h2 .tag{background:var(--orange);color:#fff;font-size:12px;padding:3px 10px;border-radius:20px;vertical-align:middle;margin-inline-start:8px}
+.inst{color:var(--muted);font-size:14.5px;line-height:1.7;margin:4px 0 14px}
+label.f{display:block;font-weight:700;margin:14px 0 6px;color:var(--navy)}
+input[type=text],input[type=tel],textarea{width:100%;padding:13px;border:1.5px solid #cfd8e0;border-radius:10px;font-size:16px;font-family:inherit;background:#fff}
+textarea{min-height:150px;line-height:1.7;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--orange);border-color:var(--orange)}
+.err{color:#b3261e;font-size:14px;margin-top:6px;display:none}
+.btn{background:var(--orange);color:#fff;border:0;border-radius:12px;padding:14px 26px;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit}
+.btn:hover{background:#e06f00}
+.btn:disabled{background:#c9c9c9;cursor:not-allowed}
+.btn.navy{background:var(--navy)}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.btn.small{padding:10px 18px;font-size:15px}
+.en{direction:ltr;text-align:left}
+.passage{background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:16px;line-height:1.85;font-size:16.5px}
+.q{border-top:1px solid #eee5d3;padding:16px 0 6px}
+.q:first-of-type{border-top:0}
+.q p{margin:0 0 10px;font-size:16.5px;line-height:1.7;font-weight:600}
+.opt{display:flex;gap:10px;align-items:flex-start;background:#faf7ef;border:1.5px solid #e8dfc9;border-radius:10px;padding:11px 13px;margin:8px 0;cursor:pointer;font-size:16px;line-height:1.5}
+.opt:hover{border-color:var(--orange)}
+.opt input{margin-top:4px;width:18px;height:18px;accent-color:var(--orange);flex:none}
+.opt.sel{border-color:var(--orange);background:#fff3e0}
+#topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-bottom:2px solid var(--orange);padding:9px 14px;display:none;align-items:center;gap:14px;font-weight:700;color:var(--navy)}
+#timer{font-variant-numeric:tabular-nums;background:var(--navy);color:#fff;padding:4px 12px;border-radius:20px}
+#timer.warn{background:#b3261e}
+#progwrap{flex:1;background:#e8e2d2;border-radius:20px;height:12px;overflow:hidden}
+#prog{height:100%;width:0;background:var(--orange);transition:width .3s}
+.hidden{display:none!important}
+.wordbank{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.wordbank span{background:#fff3e0;border:1px solid var(--orange);color:#8a4b00;padding:5px 12px;border-radius:20px;font-weight:700;direction:ltr}
+#wordcount{color:var(--muted);font-size:14px;margin-top:6px}
+.recrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+#recstatus{font-weight:700;color:var(--navy)}
+audio{width:100%;margin-top:10px}
+.modal{position:fixed;inset:0;background:rgba(10,35,66,.65);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal .box{background:#fff;border-radius:16px;max-width:460px;width:100%;padding:24px;text-align:center}
+.modal .row{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+#done{text-align:center;padding:34px 20px}
+#done .big{font-size:52px}
+#done h2{color:var(--ok);direction:ltr}
+#done p{line-height:1.9;font-size:16.5px}
+.note{background:#fff8ec;border:1px dashed var(--orange);border-radius:10px;padding:12px 14px;font-size:14.5px;line-height:1.8;margin-top:14px}
+@media(max-width:560px){header h1{font-size:25px}.card{padding:16px 14px}}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <span id="timer">45:00</span>
+  <div id="progwrap"><div id="prog"></div></div>
+  <span id="progtext">0%</span>
+</div>
+<div class="wrap">
+<header>
+  <div class="logo">LH</div>
+  <h1>LINGO <span>HAUS</span></h1>
+  <p>Language Academy — English Exam</p>
+  <p>امتحان اللغة الإنجليزية — المحاضرات 1 و2 و3</p>
+</header>
+
+<!-- START -->
+<section class="card" id="startCard">
+  <h2>بيانات الطالب</h2>
+  <p class="inst">اكتب اسمك ورقم الواتساب بتاعك، وبعدين دوس «ابدأ الامتحان». الامتحان فيه استماع وقراءة وكتابة وتحدث وأسئلة اختياري وتصحيح أخطاء. الوقت 45 دقيقة.</p>
+  <label class="f" for="sname">الاسم بالكامل</label>
+  <input type="text" id="sname" autocomplete="name" placeholder="مثال: أحمد محمد علي">
+  <label class="f" for="sphone">رقم الواتساب</label>
+  <input type="tel" id="sphone" autocomplete="tel" inputmode="tel" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:left">
+  <div class="err" id="startErr"></div>
+  <p style="margin-top:20px"><button class="btn" id="startBtn">ابدأ الامتحان ▶</button></p>
+</section>
+
+<form id="examForm" class="hidden" novalidate>
+
+<!-- LISTENING -->
+<section class="card">
+  <h2>🎧 القسم الأول: الاستماع <span class="tag">Listening</span></h2>
+  <p class="inst">اسمع القصة كويس، وبعدين جاوب على الأسئلة. تقدر تسمع القصة 3 مرات بس.</p>
+  <div class="recrow">
+    <button type="button" class="btn navy" id="playBtn">▶ تشغيل القصة</button>
+    <span id="playsLeft">المرات المتبقية: 3</span>
+  </div>
+  <div id="listeningQs"></div>
+</section>
+
+<!-- READING -->
+<section class="card">
+  <h2>📖 القسم الثاني: القراءة <span class="tag">Reading</span></h2>
+  <p class="inst">اقرأ القطعة وبعدين جاوب على الأسئلة.</p>
+  <div class="passage en">
+    <p><strong>The Robot in the Library</strong></p>
+    <p>One morning, Mia and Liz went to the school library. They wanted to write a report about the universe and the planets. Mia found an old chart among several books. Suddenly, they heard a loud noise behind a door. Liz felt nervous. "What is that?" she whispered.</p>
+    <p>Mia approached the door carefully and opened it. There was a small robot inside! The robot was friendly, and it could describe every planet. It showed the girls a picture of a cloud and a strange alien. "Do not be afraid," the robot said. "I am here to help you."</p>
+    <p>The girls were pleased. The robot helped them solve a difficult problem in their report. Finally, their teacher gave them a very good grade. Mia laughed and said, "Working with a robot is a piece of cake!"</p>
+  </div>
+  <div id="readingQs"></div>
+</section>
+
+<!-- MCQ -->
+<section class="card">
+  <h2>✏️ القسم الثالث: كلمات وقواعد <span class="tag">Vocabulary &amp; Grammar</span></h2>
+  <p class="inst">اختر الإجابة الصحيحة.</p>
+  <div id="mcqQs"></div>
+</section>
+
+<!-- CORRECTION -->
+<section class="card">
+  <h2>🔧 القسم الرابع: تصحيح الأخطاء <span class="tag">Correct the mistake</span></h2>
+  <p class="inst">كل جملة فيها خطأ واحد. اكتب الجملة صحيحة كاملة.</p>
+  <div id="corrQs"></div>
+</section>
+
+<!-- WRITING -->
+<section class="card">
+  <h2>📝 القسم الخامس: الكتابة <span class="tag">Writing</span></h2>
+  <p class="inst en" style="direction:ltr;text-align:left">Write a short story (70–90 words) about an adventure in a laboratory or a library. Use at least <strong>six</strong> words from the word bank and <strong>one idiom</strong>: <em>keep an eye on something</em>, <em>a piece of cake</em>, or <em>once in a blue moon</em>.</p>
+  <div class="wordbank"><span>adventure</span><span>laboratory</span><span>experiment</span><span>chemical</span><span>nervous</span><span>suddenly</span><span>secret</span><span>clever</span><span>afraid</span><span>finally</span><span>alien</span><span>planet</span><span>library</span><span>report</span><span>friendly</span><span>solve</span></div>
+  <textarea id="writing" class="en" placeholder="Write your story here..."></textarea>
+  <div id="wordcount">0 words</div>
+</section>
+
+<!-- SPEAKING -->
+<section class="card">
+  <h2>🎙️ القسم السادس: التحدث <span class="tag">Speaking</span></h2>
+  <p class="inst">سجّل صوتك وانت بتجاوب على الأسئلة دي بالإنجليزي. اتكلم بهدوء ووضوح، وحاول تستخدم كلمات من المحاضرات.</p>
+  <div class="passage en">
+    <p>1. Describe an alien. What does it look like? Which planet does it come from?</p>
+    <p>2. Tell the story of the rabbit's clever trick. How did the rabbit stay safe from the lion?</p>
+    <p>3. Make a sentence with <em>a piece of cake</em> and a sentence with <em>once in a blue moon</em>.</p>
+  </div>
+  <div class="recrow">
+    <button type="button" class="btn navy" id="recBtn">⏺ ابدأ التسجيل</button>
+    <button type="button" class="btn ghost small hidden" id="stopBtn">⏹ إيقاف</button>
+    <span id="recstatus"></span>
+  </div>
+  <audio id="recAudio" controls class="hidden"></audio>
+  <div class="note" id="speakNote">بعد ما تسجّل، نزّل ملف الصوت من الزرار اللي هيظهر، وابعتُه لمستر أحمد على الواتساب مع اسمك. لو المتصفح رفض فتح الميكروفون، سجّل إجابتك في رسالة صوتية على الواتساب وابعتها لمستر أحمد.</div>
+  <p><a id="recDownload" class="btn ghost small hidden" href="#" download>⬇ تنزيل التسجيل الصوتي</a></p>
+</section>
+
+<section class="card" style="text-align:center">
+  <p class="inst">راجع إجاباتك كويس قبل ما تبعت. بعد الإرسال مش هتقدر تعدّل.</p>
+  <button type="submit" class="btn" id="submitBtn">إرسال الامتحان ✅</button>
+</section>
+</form>
+
+<!-- DONE -->
+<section class="card hidden" id="done">
+  <div class="big">✅</div>
+  <h2>Your answers have been received ✅</h2>
+  <p dir="ltr">Mr Ahmed will review your exam and send your grade on WhatsApp.</p>
+  <div class="note" id="fallbackBox" style="display:none;text-align:right">
+    <p><strong>خطوة أخيرة مهمة:</strong> نزّل ملف إجاباتك وابعتُه لمستر أحمد على الواتساب، عشان إجاباتك توصله أكيد.</p>
+    <p><button type="button" class="btn navy small" id="dlAnswers">⬇ تنزيل ملف الإجابات</button>
+    <button type="button" class="btn ghost small" id="copySummary">نسخ ملخص الإجابات</button></p>
+  </div>
+  <div class="note" style="text-align:right">متنساش تبعت التسجيل الصوتي بتاع قسم التحدث لمستر أحمد على الواتساب مع اسمك. بالتوفيق! 🌟</div>
+</section>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal" id="confirmModal">
+  <div class="box">
+    <h3 style="color:var(--navy)">تأكيد الإرسال</h3>
+    <p id="confirmText" style="line-height:1.9"></p>
+    <div class="row">
+      <button type="button" class="btn" id="confirmYes">أيوه، ابعت</button>
+      <button type="button" class="btn ghost" id="confirmNo">لأ، هراجع تاني</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= CONFIG =================
+   حط هنا لينك الـ Google Apps Script بعد ما تعمله (شوف ملف README).
+   لو فاضي، الطالب هينزّل ملف إجاباته ويبعته واتساب. */
+const SUBMIT_URL = "";
+const EXAM_MINUTES = 45;
+const MAX_PLAYS = 3;
+
+/* Listening story — read aloud by the browser, never shown to students.
+   Built only from vocabulary taught in Lectures 1-3. */
+const LISTENING_STORY = "The Clever Rabbit and the Secret Machine. " +
+"One evening, Mia and her friend Liz were in her father's laboratory. Suddenly, they heard a loud noise. Liz felt nervous and afraid. " +
+"A small machine in the middle of the room turned on, and a cruel lion appeared on the screen. The lion wanted to hunt the animals in the forest. " +
+"A clever rabbit approached the lion carefully and said, I promise to help you. There is another lion at the bottom of an old well. " +
+"The lion became angry and shouted, Where is he? The rabbit replied, Follow me. " +
+"The lion looked into the well and saw his own face in the water. He thought it was another lion, so he jumped into the well to attack it. " +
+"Finally, all the animals were safe, and they were very pleased with the rabbit's clever trick. " +
+"Mia laughed and said, That was a great adventure! Her father smiled and said, It is my secret machine. It tells stories. " +
+"Liz said, I only see a machine like this once in a blue moon!";
+
+const SECTIONS = {
+listening: [
+ {q:"Where were Mia and Liz at the start of the story?", o:["At school","In her father's laboratory","In the library","In the forest"], a:1},
+ {q:"How did Liz feel when she heard the loud noise?", o:["Pleased","Angry","Nervous and afraid","Friendly"], a:2},
+ {q:"What did the clever rabbit promise?", o:["To help the lion","To hide in the well","To run away","To attack the animals"], a:0},
+ {q:"What did the lion see at the bottom of the well?", o:["Another real lion","His own face in the water","A small machine","A rabbit"], a:1},
+ {q:"What was the machine?", o:["A dangerous monster","A spaceship","A secret machine that tells stories","A chemical bottle"], a:2}
+],
+reading: [
+ {q:"Why did Mia and Liz go to the library?", o:["To hide from a robot","To write a report about the universe and the planets","To meet an alien","To do a chemical experiment"], a:1},
+ {q:"What did Mia find among several books?", o:["A chemical","A secret message","An old chart","A small spaceship"], a:2},
+ {q:"How did Mia open the door?", o:["She approached it carefully","She shouted at it","She ran away from it","She attacked it"], a:0},
+ {q:"The robot was ______.", o:["cruel and evil","friendly and helpful","nervous and afraid","angry and loud"], a:1},
+ {q:"In the story, \"a piece of cake\" means ______.", o:["very difficult","very easy","very dangerous","very strange"], a:1}
+],
+mcq: [
+ {q:"A ______ person is bad and hurts others.", o:["clever","friendly","cruel","pleased"], a:2},
+ {q:"The rabbit used a ______ to fool the lion.", o:["trick","chart","cloud","grade"], a:0},
+ {q:"To ______ means to move close to something.", o:["describe","approach","comprehend","suppose"], a:1},
+ {q:"A scientist works in a ______.", o:["library","planet","laboratory","universe"], a:2},
+ {q:"We only eat out at a restaurant ______. It happens very rarely.", o:["a piece of cake","once in a blue moon","keep an eye on","in the middle"], a:1},
+ {q:"Please ______ the baby while I am out. Watch him carefully.", o:["keep an eye on","once in a blue moon","a piece of cake","at the bottom"], a:0},
+ {q:"In the sentence \"Ahmed writes quickly\", the word \"quickly\" is ______.", o:["a noun","an adjective","an adverb","a pronoun"], a:2},
+ {q:"She is ______ engineer.", o:["a","an","the","—"], a:1},
+ {q:"Which word is uncountable?", o:["book","planet","information","bottle"], a:2},
+ {q:"Khaled is rich, ______ he is unhappy.", o:["and","but","or","so"], a:1}
+],
+correction: [
+ {q:"Ali doctor.", accept:["ali is a doctor"]},
+ {q:"She is a engineer.", accept:["she is an engineer"]},
+ {q:"He is a man rich.", accept:["he is a rich man"]},
+ {q:"I need an information about the planet.", accept:["i need information about the planet","i need some information about the planet"]},
+ {q:"Ahmed writes quick.", accept:["ahmed writes quickly"]}
+]
+};
+const MARKS = {listening:3, reading:3, mcq:2, correction:2}; // per question; writing 20 + speaking 20 marked by teacher
+
+let student = {name:"", phone:""};
+let playsUsed = 0, timerInt = null, secondsLeft = EXAM_MINUTES*60, timeUpWarned = false;
+let recordingBlob = null, mediaRecorder = null, recChunks = [];
+let lastPayload = null;
+
+const $ = id => document.getElementById(id);
+function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function renderMCQ(containerId, key){
+  const box = $(containerId);
+  SECTIONS[key].forEach((item,i)=>{
+    const div = document.createElement("div"); div.className="q en";
+    let html = `<p>${i+1}. ${esc(item.q)}</p>`;
+    item.o.forEach((opt,j)=>{
+      html += `<label class="opt"><input type="radio" name="${key}_${i}" value="${j}"><span>${esc(opt)}</span></label>`;
+    });
+    div.innerHTML = html; box.appendChild(div);
+  });
+}
+function renderCorrection(){
+  const box = $("corrQs");
+  SECTIONS.correction.forEach((item,i)=>{
+    const div = document.createElement("div"); div.className="q en";
+    div.innerHTML = `<p>${i+1}. ${esc(item.q)}</p><input type="text" id="corr_${i}" placeholder="Write the correct sentence..." autocomplete="off">`;
+    box.appendChild(div);
+  });
+}
+renderMCQ("listeningQs","listening");
+renderMCQ("readingQs","reading");
+renderMCQ("mcqQs","mcq");
+renderCorrection();
+
+document.addEventListener("change", e=>{
+  if(e.target.type==="radio"){
+    document.querySelectorAll(`input[name="${e.target.name}"]`).forEach(r=>r.closest(".opt").classList.toggle("sel", r.checked));
+  }
+  updateProgress();
+});
+document.addEventListener("input", updateProgress);
+
+function answeredCount(){
+  let n=0, total=0;
+  ["listening","reading","mcq"].forEach(k=>SECTIONS[k].forEach((_,i)=>{total++; if(document.querySelector(`input[name="${k}_${i}"]:checked`)) n++;}));
+  SECTIONS.correction.forEach((_,i)=>{total++; if($("corr_"+i).value.trim()) n++;});
+  total+=2; if($("writing").value.trim().split(/\s+/).filter(Boolean).length>=30) n++;
+  if(recordingBlob) n++;
+  return {n,total};
+}
+function updateProgress(){
+  const {n,total}=answeredCount();
+  const pct=Math.round(n/total*100);
+  $("prog").style.width=pct+"%"; $("progtext").textContent=pct+"%";
+  const wc=$("writing").value.trim().split(/\s+/).filter(Boolean).length;
+  $("wordcount").textContent=wc+" words";
+}
+
+$("startBtn").addEventListener("click", ()=>{
+  const name=$("sname").value.trim();
+  const phone=$("sphone").value.replace(/[\s-]/g,"");
+  const err=$("startErr");
+  if(name.split(/\s+/).filter(Boolean).length<2){err.textContent="من فضلك اكتب اسمك بالكامل.";err.style.display="block";return;}
+  if(!/^(\+?20|0)?1[0125][0-9]{8}$/.test(phone)){err.textContent="من فضلك اكتب رقم واتساب مصري صحيح، مثال: 01012345678";err.style.display="block";return;}
+  err.style.display="none";
+  student={name,phone};
+  $("startCard").classList.add("hidden");
+  $("examForm").classList.remove("hidden");
+  $("topbar").style.display="flex";
+  updateProgress();
+  timerInt=setInterval(tick,1000); tick();
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+function tick(){
+  if(secondsLeft>0) secondsLeft--;
+  const m=String(Math.floor(secondsLeft/60)).padStart(2,"0"), s=String(secondsLeft%60).padStart(2,"0");
+  $("timer").textContent=m+":"+s;
+  if(secondsLeft<=300) $("timer").classList.add("warn");
+  if(secondsLeft===0 && !timeUpWarned){timeUpWarned=true;alert("انتهى وقت الامتحان! راجع إجاباتك بسرعة وابعت الامتحان دلوقتي.");}
+}
+
+/* Listening */
+$("playBtn").addEventListener("click", ()=>{
+  if(playsUsed>=MAX_PLAYS) return;
+  if(!("speechSynthesis" in window)){alert("المتصفح ده مش بيدعم تشغيل الصوت. جرّب متصفح تاني زي Chrome.");return;}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(LISTENING_STORY);
+  u.lang="en-US"; u.rate=0.88; u.pitch=1;
+  const voices=speechSynthesis.getVoices().filter(v=>v.lang && v.lang.toLowerCase().startsWith("en"));
+  const pref=voices.find(v=>/female|zira|samantha|google us english/i.test(v.name))||voices[0];
+  if(pref) u.voice=pref;
+  playsUsed++;
+  $("playsLeft").textContent="المرات المتبقية: "+(MAX_PLAYS-playsUsed);
+  if(playsUsed>=MAX_PLAYS) $("playBtn").disabled=true;
+  speechSynthesis.speak(u);
+});
+if("speechSynthesis" in window) speechSynthesis.getVoices();
+
+/* Speaking */
+$("recBtn").addEventListener("click", async ()=>{
+  if(!navigator.mediaDevices || !window.MediaRecorder){
+    $("recstatus").textContent="المتصفح مش بيدعم التسجيل. سجّل رسالة صوتية على الواتساب وابعتها لمستر أحمد.";
+    return;
+  }
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    recChunks=[]; mediaRecorder=new MediaRecorder(stream);
+    mediaRecorder.ondataavailable=e=>{if(e.data.size)recChunks.push(e.data)};
+    mediaRecorder.onstop=()=>{
+      stream.getTracks().forEach(t=>t.stop());
+      recordingBlob=new Blob(recChunks,{type:mediaRecorder.mimeType||"audio/webm"});
+      const url=URL.createObjectURL(recordingBlob);
+      const a=$("recAudio"); a.src=url; a.classList.remove("hidden");
+      const dl=$("recDownload"); dl.href=url;
+      dl.download="speaking-"+student.name.replace(/\s+/g,"-")+".webm";
+      dl.classList.remove("hidden");
+      $("recstatus").textContent="تم التسجيل ✅ اسمعه، ولو عايز تعيد دوس «ابدأ التسجيل» تاني.";
+      $("stopBtn").classList.add("hidden"); $("recBtn").classList.remove("hidden");
+      updateProgress();
+    };
+    mediaRecorder.start();
+    $("recstatus").textContent="🔴 جاري التسجيل... اتكلم دلوقتي";
+    $("recBtn").classList.add("hidden"); $("stopBtn").classList.remove("hidden");
+  }catch(e){
+    $("recstatus").textContent="مش قادرين نفتح الميكروفون. اسمح للمتصفح باستخدام الميكروفون، أو سجّل رسالة صوتية على الواتساب وابعتها لمستر أحمد.";
+  }
+});
+$("stopBtn").addEventListener("click", ()=>{ if(mediaRecorder && mediaRecorder.state!=="inactive") mediaRecorder.stop(); });
+
+/* Scoring (hidden from student) */
+function normalize(s){return s.toLowerCase().replace(/[.,!?;:'"]/g,"").replace(/\s+/g," ").trim()}
+function collect(){
+  const answers={}; let autoScore=0, autoMax=0;
+  ["listening","reading","mcq"].forEach(k=>{
+    answers[k]=SECTIONS[k].map((item,i)=>{
+      autoMax+=MARKS[k];
+      const sel=document.querySelector(`input[name="${k}_${i}"]:checked`);
+      const val=sel?parseInt(sel.value,10):null;
+      if(val===item.a) autoScore+=MARKS[k];
+      return {q:item.q, answer:val===null?"":item.o[val], correct:val===item.a};
+    });
+  });
+  answers.correction=SECTIONS.correction.map((item,i)=>{
+    autoMax+=MARKS.correction;
+    const val=$("corr_"+i).value.trim();
+    const ok=item.accept.includes(normalize(val));
+    if(ok) autoScore+=MARKS.correction;
+    return {q:item.q, answer:val, correct:ok};
+  });
+  answers.writing=$("writing").value.trim();
+  answers.speakingRecorded=!!recordingBlob;
+  return {answers,autoScore,autoMax};
+}
+
+$("examForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const {n,total}=answeredCount();
+  const un=total-n;
+  $("confirmText").innerHTML = un>0
+    ? `لسه فيه <strong>${un}</strong> سؤال/قسم من غير إجابة. متأكد إنك عايز تبعت الامتحان كده؟`
+    : "جاوبت على كل الأسئلة. متأكد إنك عايز تبعت الامتحان؟";
+  $("confirmModal").style.display="flex";
+});
+$("confirmNo").addEventListener("click", ()=>$("confirmModal").style.display="none");
+$("confirmYes").addEventListener("click", async ()=>{
+  $("confirmModal").style.display="none";
+  $("submitBtn").disabled=true; $("submitBtn").textContent="جاري الإرسال...";
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+  const {answers,autoScore,autoMax}=collect();
+  lastPayload={
+    exam:"Lingo Haus English Exam — Lectures 1-3",
+    studentName:student.name, whatsapp:student.phone,
+    submittedAt:new Date().toISOString(),
+    autoScore:autoScore, autoMax:autoMax,
+    answers:answers
+  };
+  let sent=false;
+  if(SUBMIT_URL){
+    try{
+      await fetch(SUBMIT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(lastPayload)});
+      sent=true;
+    }catch(e){ sent=false; }
+  }
+  clearInterval(timerInt);
+  $("examForm").classList.add("hidden");
+  $("topbar").style.display="none";
+  $("done").classList.remove("hidden");
+  if(!sent) $("fallbackBox").style.display="block";
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+
+function summaryText(){
+  if(!lastPayload) return "";
+  const p=lastPayload; let t=`${p.exam}\nName: ${p.studentName}\nWhatsApp: ${p.whatsapp}\nSubmitted: ${p.submittedAt}\n\n`;
+  ["listening","reading","mcq","correction"].forEach(k=>{
+    t+=k.toUpperCase()+"\n";
+    p.answers[k].forEach((a,i)=>{t+=`${i+1}. ${a.q}\n   Answer: ${a.answer||"(no answer)"}\n`;});
+    t+="\n";
+  });
+  t+="WRITING\n"+(p.answers.writing||"(no answer)")+"\n\n";
+  t+="SPEAKING recorded in browser: "+(p.answers.speakingRecorded?"yes (audio file sent separately)":"no")+"\n";
+  return t;
+}
+$("dlAnswers").addEventListener("click", ()=>{
+  const blob=new Blob([summaryText()],{type:"text/plain;charset=utf-8"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="exam-answers-"+student.name.replace(/\s+/g,"-")+".txt";
+  a.click();
+});
+$("copySummary").addEventListener("click", async ()=>{
+  try{await navigator.clipboard.writeText(summaryText());alert("اتنسخ الملخص ✅ الصقه في رسالة واتساب لمستر أحمد.");}
+  catch(e){alert("النسخ ما اشتغلش، نزّل ملف الإجابات بدل كده.");}
+});
+</script>
+</body>
+</html>
