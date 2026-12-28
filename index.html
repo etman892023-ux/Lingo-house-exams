@@ -281,13 +281,114 @@ renderMCQ("readingQs","reading");
 renderMCQ("mcqQs","mcq");
 renderCorrection();
 
+
+/* Autosave: answers survive an accidental refresh / closed tab.
+   State goes to localStorage; the speaking recording blob goes to
+   IndexedDB. Everything is cleared after a successful submit. */
+const SAVE_KEY="lingoHausExamAutosaveV1";
+let examStarted=false;
+function saveState(){
+  try{
+    const radios={};
+    document.querySelectorAll('input[type="radio"]:checked').forEach(r=>{radios[r.name]=r.value});
+    const corr=SECTIONS.correction.map((_,i)=>$("corr_"+i).value);
+    localStorage.setItem(SAVE_KEY,JSON.stringify({
+      started:examStarted,
+      name:$("sname").value, phone:$("sphone").value,
+      student:student, radios:radios, corr:corr,
+      writing:$("writing").value,
+      playsUsed:playsUsed, secondsLeft:secondsLeft,
+      savedAt:Date.now()
+    }));
+  }catch(e){}
+}
+function clearSaved(){
+  try{localStorage.removeItem(SAVE_KEY)}catch(e){}
+  idbDeleteRecording();
+}
+function idbOpen(){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open("lingoHausExam",1);
+    req.onupgradeneeded=()=>{req.result.createObjectStore("files")};
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function idbSaveRecording(blob){
+  try{
+    const db=await idbOpen();
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction("files","readwrite");
+      tx.objectStore("files").put(blob,"speaking");
+      tx.oncomplete=resolve; tx.onerror=()=>reject(tx.error);
+    });
+    db.close();
+  }catch(e){}
+}
+async function idbLoadRecording(){
+  try{
+    const db=await idbOpen();
+    const blob=await new Promise((resolve,reject)=>{
+      const req=db.transaction("files","readonly").objectStore("files").get("speaking");
+      req.onsuccess=()=>resolve(req.result||null);
+      req.onerror=()=>reject(req.error);
+    });
+    db.close();
+    return blob;
+  }catch(e){return null}
+}
+async function idbDeleteRecording(){
+  try{
+    const db=await idbOpen();
+    await new Promise((resolve)=>{
+      const tx=db.transaction("files","readwrite");
+      tx.objectStore("files").delete("speaking");
+      tx.oncomplete=resolve; tx.onerror=resolve;
+    });
+    db.close();
+  }catch(e){}
+}
+async function restoreState(){
+  let saved=null;
+  try{saved=JSON.parse(localStorage.getItem(SAVE_KEY)||"null")}catch(e){}
+  if(!saved) return;
+  if(saved.name) $("sname").value=saved.name;
+  if(saved.phone) $("sphone").value=saved.phone;
+  if(!saved.started) return;
+  student=saved.student||{name:saved.name||"",phone:saved.phone||""};
+  examStarted=true;
+  Object.entries(saved.radios||{}).forEach(([name,val])=>{
+    const r=document.querySelector(`input[name="${name}"][value="${val}"]`);
+    if(r){r.checked=true;r.closest(".opt").classList.add("sel");}
+  });
+  (saved.corr||[]).forEach((v,i)=>{if($("corr_"+i))$("corr_"+i).value=v||""});
+  if(saved.writing) $("writing").value=saved.writing;
+  playsUsed=saved.playsUsed||0;
+  $("playsLeft").textContent="المرات المتبقية: "+(MAX_PLAYS-playsUsed);
+  if(playsUsed>=MAX_PLAYS) $("playBtn").disabled=true;
+  if(typeof saved.secondsLeft==="number" && saved.secondsLeft>0) secondsLeft=saved.secondsLeft;
+  const blob=await idbLoadRecording();
+  if(blob && blob.size){
+    recordingBlob=blob;
+    const url=URL.createObjectURL(recordingBlob);
+    const a=$("recAudio"); a.src=url; a.classList.remove("hidden");
+    const dl=$("recDownload"); dl.href=url; dl.download=speakingFilename(); dl.classList.remove("hidden");
+    $("recstatus").textContent="تم استرجاع تسجيلك ✅ اسمعه، ولو عايز تعيد دوس «ابدأ التسجيل» تاني. التسجيل هيتبعت مع الامتحان.";
+  }
+  $("startCard").classList.add("hidden");
+  $("examForm").classList.remove("hidden");
+  $("topbar").style.display="flex";
+  updateProgress();
+  timerInt=setInterval(tick,1000); tick();
+}
+
 document.addEventListener("change", e=>{
   if(e.target.type==="radio"){
     document.querySelectorAll(`input[name="${e.target.name}"]`).forEach(r=>r.closest(".opt").classList.toggle("sel", r.checked));
   }
-  updateProgress();
+  updateProgress(); saveState();
 });
-document.addEventListener("input", updateProgress);
+document.addEventListener("input", ()=>{updateProgress(); saveState();});
 
 function answeredCount(){
   let n=0, total=0;
@@ -312,7 +413,7 @@ $("startBtn").addEventListener("click", ()=>{
   if(name.split(/\s+/).filter(Boolean).length<2){err.textContent="من فضلك اكتب اسمك بالكامل.";err.style.display="block";return;}
   if(!/^(\+?20|0)?1[0125][0-9]{8}$/.test(phone)){err.textContent="من فضلك اكتب رقم واتساب مصري صحيح، مثال: 01012345678";err.style.display="block";return;}
   err.style.display="none";
-  student={name,phone};
+  student={name,phone}; examStarted=true; saveState();
   $("startCard").classList.add("hidden");
   $("examForm").classList.remove("hidden");
   $("topbar").style.display="flex";
@@ -322,6 +423,7 @@ $("startBtn").addEventListener("click", ()=>{
 });
 function tick(){
   if(secondsLeft>0) secondsLeft--;
+  if(secondsLeft%5===0) saveState();
   const m=String(Math.floor(secondsLeft/60)).padStart(2,"0"), s=String(secondsLeft%60).padStart(2,"0");
   $("timer").textContent=m+":"+s;
   if(secondsLeft<=300) $("timer").classList.add("warn");
@@ -338,7 +440,7 @@ $("playBtn").addEventListener("click", ()=>{
   const voices=speechSynthesis.getVoices().filter(v=>v.lang && v.lang.toLowerCase().startsWith("en"));
   const pref=voices.find(v=>/female|zira|samantha|google us english/i.test(v.name))||voices[0];
   if(pref) u.voice=pref;
-  playsUsed++;
+  playsUsed++; saveState();
   $("playsLeft").textContent="المرات المتبقية: "+(MAX_PLAYS-playsUsed);
   if(playsUsed>=MAX_PLAYS) $("playBtn").disabled=true;
   speechSynthesis.speak(u);
@@ -381,6 +483,7 @@ $("recBtn").addEventListener("click", async ()=>{
     mediaRecorder.onstop=()=>{
       stream.getTracks().forEach(t=>t.stop());
       recordingBlob=new Blob(recChunks,{type:mediaRecorder.mimeType||"audio/webm"});
+      idbSaveRecording(recordingBlob); saveState();
       const url=URL.createObjectURL(recordingBlob);
       const a=$("recAudio"); a.src=url; a.classList.remove("hidden");
       const dl=$("recDownload"); dl.href=url;
@@ -486,6 +589,7 @@ $("confirmYes").addEventListener("click", async ()=>{
     }catch(e){ sent=false; }
   }
   clearInterval(timerInt);
+  if(sent) clearSaved();
   $("examForm").classList.add("hidden");
   $("topbar").style.display="none";
   $("done").classList.remove("hidden");
@@ -523,6 +627,8 @@ $("copySummary").addEventListener("click", async ()=>{
   try{await navigator.clipboard.writeText(summaryText());alert("اتنسخ الملخص ✅ الصقه في رسالة واتساب لمستر أحمد.");}
   catch(e){alert("النسخ ما اشتغلش، نزّل ملف الإجابات بدل كده.");}
 });
+
+restoreState();
 </script>
 </body>
 </html>
