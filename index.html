@@ -402,7 +402,7 @@ $("recBtn").addEventListener("click", async ()=>{
 $("stopBtn").addEventListener("click", ()=>{ if(mediaRecorder && mediaRecorder.state!=="inactive") mediaRecorder.stop(); });
 
 /* Scoring (hidden from student) */
-function normalize(s){return s.toLowerCase().replace(/[.,!?;:'"]/g,"").replace(/\s+/g," ").trim()}
+function normalize(s){return s.normalize("NFKC").replace(/[\u200B-\u200D\u2060\uFEFF]/g,"").replace(/[’‘]/g,"'").toLowerCase().replace(/[.,!?;:'"]/g,"").replace(/\s+/g," ").trim()}
 function collect(){
   const answers={}; let autoScore=0, autoMax=0;
   ["listening","reading","mcq"].forEach(k=>{
@@ -431,9 +431,20 @@ $("examForm").addEventListener("submit", e=>{
   e.preventDefault();
   const {n,total}=answeredCount();
   const un=total-n;
-  $("confirmText").innerHTML = un>0
-    ? `لسه فيه <strong>${un}</strong> سؤال/قسم من غير إجابة. متأكد إنك عايز تبعت الامتحان كده؟`
-    : "جاوبت على كل الأسئلة. متأكد إنك عايز تبعت الامتحان؟";
+  const wc=$("writing").value.trim().split(/\s+/).filter(Boolean).length;
+  const missing=[];
+  if(wc===0) missing.push("📝 <strong>الكتابة (Writing)</strong> فاضية خالص — عليها <strong>20 درجة</strong>");
+  else if(wc<30) missing.push(`📝 <strong>الكتابة (Writing)</strong> قصيرة أوي (${wc} كلمة بس، والمطلوب 70–90 كلمة) — عليها <strong>20 درجة</strong>`);
+  if(!recordingBlob) missing.push("🎙️ <strong>التحدث (Speaking)</strong> من غير تسجيل — عليه <strong>20 درجة</strong>");
+  let msg;
+  if(missing.length){
+    msg=`⚠️ استنى قبل ما تبعت!<br>${missing.join("<br>")}<br>لو بعت كده هتخسر الدرجات دي. ارجع كمّلهم الأول، ولا متأكد إنك عايز تبعت الامتحان كده؟`;
+  }else if(un>0){
+    msg=`لسه فيه <strong>${un}</strong> سؤال من غير إجابة. متأكد إنك عايز تبعت الامتحان كده؟`;
+  }else{
+    msg="جاوبت على كل الأسئلة. متأكد إنك عايز تبعت الامتحان؟";
+  }
+  $("confirmText").innerHTML=msg;
   $("confirmModal").style.display="flex";
 });
 $("confirmNo").addEventListener("click", ()=>$("confirmModal").style.display="none");
