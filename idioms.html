@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lingo Haus — Idioms Exam (Bob's Day at Work)</title>
+<style>
+:root{--navy:#0a2342;--orange:#f57c00;--cream:#fff8ec;--ink:#1c2733;--muted:#5b6b7a;--line:#e3d9c8;--ok:#1e7d4f}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#0a2342 0,#0a2342 190px,#f4efe4 190px);color:var(--ink)}
+.wrap{max-width:820px;margin:0 auto;padding:18px 14px 60px}
+header{color:#fff;text-align:center;padding:14px 6px 22px}
+.logo{width:74px;height:74px;margin:0 auto 8px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;border:4px solid #fff}
+header h1{margin:4px 0;font-size:30px;letter-spacing:.5px}
+header h1 span{color:var(--orange)}
+header p{margin:2px 0;color:#dbe6f2;font-size:15px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 4px 18px rgba(10,35,66,.08)}
+.card h2{margin:0 0 6px;color:var(--navy);font-size:21px}
+.card h2 .tag{background:var(--orange);color:#fff;font-size:12px;padding:3px 10px;border-radius:20px;vertical-align:middle;margin-inline-start:8px}
+.inst{color:var(--muted);font-size:14.5px;line-height:1.7;margin:4px 0 14px}
+label.f{display:block;font-weight:700;margin:14px 0 6px;color:var(--navy)}
+input[type=text],input[type=tel],textarea{width:100%;padding:13px;border:1.5px solid #cfd8e0;border-radius:10px;font-size:16px;font-family:inherit;background:#fff}
+textarea{min-height:150px;line-height:1.7;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--orange);border-color:var(--orange)}
+.err{color:#b3261e;font-size:14px;margin-top:6px;display:none}
+.btn{background:var(--orange);color:#fff;border:0;border-radius:12px;padding:14px 26px;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit}
+.btn:hover{background:#e06f00}
+.btn:disabled{background:#c9c9c9;cursor:not-allowed}
+.btn.navy{background:var(--navy)}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.btn.small{padding:10px 18px;font-size:15px}
+.en{direction:ltr;text-align:left}
+.passage{background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:16px;line-height:1.85;font-size:16.5px}
+.q{border-top:1px solid #eee5d3;padding:16px 0 6px}
+.q:first-of-type{border-top:0}
+.q p{margin:0 0 10px;font-size:16.5px;line-height:1.7;font-weight:600}
+.opt{display:flex;gap:10px;align-items:flex-start;background:#faf7ef;border:1.5px solid #e8dfc9;border-radius:10px;padding:11px 13px;margin:8px 0;cursor:pointer;font-size:16px;line-height:1.5}
+.opt:hover{border-color:var(--orange)}
+.opt input{margin-top:4px;width:18px;height:18px;accent-color:var(--orange);flex:none}
+.opt.sel{border-color:var(--orange);background:#fff3e0}
+#topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-bottom:2px solid var(--orange);padding:9px 14px;display:none;align-items:center;gap:14px;font-weight:700;color:var(--navy)}
+#timer{font-variant-numeric:tabular-nums;background:var(--navy);color:#fff;padding:4px 12px;border-radius:20px}
+#timer.warn{background:#b3261e}
+#progwrap{flex:1;background:#e8e2d2;border-radius:20px;height:12px;overflow:hidden}
+#prog{height:100%;width:0;background:var(--orange);transition:width .3s}
+.hidden{display:none!important}
+.wordbank{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.wordbank span{background:#fff3e0;border:1px solid var(--orange);color:#8a4b00;padding:5px 12px;border-radius:20px;font-weight:700;direction:ltr}
+#wordcount{color:var(--muted);font-size:14px;margin-top:6px}
+.recrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+#recstatus{font-weight:700;color:var(--navy)}
+audio{width:100%;margin-top:10px}
+.modal{position:fixed;inset:0;background:rgba(10,35,66,.65);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal .box{background:#fff;border-radius:16px;max-width:460px;width:100%;padding:24px;text-align:center}
+.modal .row{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+#done{text-align:center;padding:34px 20px}
+#done .big{font-size:52px}
+#done h2{color:var(--ok);direction:ltr}
+#done p{line-height:1.9;font-size:16.5px}
+.note{background:#fff8ec;border:1px dashed var(--orange);border-radius:10px;padding:12px 14px;font-size:14.5px;line-height:1.8;margin-top:14px}
+@media(max-width:560px){header h1{font-size:25px}.card{padding:16px 14px}}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <span id="timer">30:00</span>
+  <div id="progwrap"><div id="prog"></div></div>
+  <span id="progtext">0%</span>
+</div>
+<div class="wrap">
+<header>
+  <div class="logo">LH</div>
+  <h1>LINGO <span>HAUS</span></h1>
+  <p>Language Academy — English Exam</p>
+  <p>امتحان الـIdioms — قصة Bob وPeter</p>
+</header>
+
+<!-- START -->
+<section class="card" id="startCard">
+  <h2>بيانات الطالب</h2>
+  <p class="inst">اكتب اسمك ورقم الواتساب بتاعك، وبعدين دوس «ابدأ الامتحان». الامتحان فيه 4 أقسام: استماع وقراءة وكتابة وتحدث، وكل قسم عليه 25 درجة. الوقت 30 دقيقة.</p>
+  <label class="f" for="sname">الاسم بالكامل</label>
+  <input type="text" id="sname" autocomplete="name" placeholder="مثال: أحمد محمد علي">
+  <label class="f" for="sphone">رقم الواتساب</label>
+  <input type="tel" id="sphone" autocomplete="tel" inputmode="tel" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:left">
+  <div class="err" id="startErr"></div>
+  <p style="margin-top:20px"><button class="btn" id="startBtn">ابدأ الامتحان ▶</button></p>
+</section>
+
+<form id="examForm" class="hidden" novalidate>
+
+<!-- LISTENING -->
+<section class="card">
+  <h2>🎧 القسم الأول: الاستماع <span class="tag">Listening</span></h2>
+  <p class="inst">اسمع الحوار بين Bob وPeter كويس، وبعدين جاوب على الأسئلة. تقدر تسمع الحوار 3 مرات بس.</p>
+  <div class="recrow">
+    <button type="button" class="btn navy" id="playBtn">▶ تشغيل الحوار</button>
+    <span id="playsLeft">المرات المتبقية: 3</span>
+  </div>
+  <div id="listeningQs"></div>
+</section>
+
+<!-- READING -->
+<section class="card">
+  <h2>📖 القسم الثاني: القراءة <span class="tag">Reading</span></h2>
+  <p class="inst">اقرأ القطعة وبعدين جاوب على الأسئلة.</p>
+  <div class="passage en">
+    <p><strong>Bob and the Computer</strong></p>
+    <p>Bob works in a small chair shop. One day, many people came to the shop, but the computer stopped working. Bob could not sell any chairs. His friend Sara is <strong>as sharp as a tack</strong>. She fixed the computer in ten minutes and <strong>saved the day</strong>. Peter, the boss, was very happy.</p>
+    <p>Next week, Bob made a new plan for the shop. The plan was <strong>a real flop</strong>. Nobody liked it. "Go <strong>back to the drawing board</strong>, Bob," Peter said. "Make a new plan." Bob was afraid Peter would <strong>give him the ax</strong>, but Peter smiled. "You work hard, Bob. Try again."</p>
+  </div>
+  <div id="readingQs"></div>
+</section>
+
+<!-- WRITING -->
+<section class="card">
+  <h2>📝 القسم الثالث: الكتابة <span class="tag">Writing</span></h2>
+  <p class="inst en" style="direction:ltr;text-align:left">Write about your day at work or at school (<strong>50–70 words</strong>). Use <strong>all five idioms</strong> in the word bank. You can start like this: <em>Today was a long day. After all, ...</em> / <em>At least ...</em> / <em>There is no point in ...</em> / <em>I made up my mind to ...</em> / <em>Let's talk this over.</em></p>
+  <div class="wordbank"><span>talk this over</span><span>after all</span><span>no point in</span><span>make up my mind</span><span>at least</span></div>
+  <textarea id="writing" class="en" placeholder="Write here... (50–70 words)"></textarea>
+  <div id="wordcount">0 words</div>
+</section>
+
+<!-- SPEAKING -->
+<section class="card">
+  <h2>🎙️ القسم الرابع: التحدث <span class="tag">Speaking</span></h2>
+  <p class="inst">سجّل صوتك بالإنجليزي من 45 ثانية لدقيقة. اتكلم بهدوء ووضوح، واستخدم على الأقل 3 idioms من الخمسة اللي تحت.</p>
+  <div class="passage en">
+    <p><strong>Talk about a job or a school subject you do not like.</strong></p>
+    <p>Helping questions: What is it? Why do you not like it? What do you want to do?</p>
+    <p>Use at least <strong>three</strong> of these idioms:</p>
+    <div class="wordbank"><span>let's face it</span><span>about to</span><span>put up with</span><span>dead-end job</span><span>lose my temper</span></div>
+  </div>
+  <div class="recrow">
+    <button type="button" class="btn navy" id="recBtn">⏺ ابدأ التسجيل</button>
+    <button type="button" class="btn ghost small hidden" id="stopBtn">⏹ إيقاف</button>
+    <span id="recstatus"></span>
+  </div>
+  <audio id="recAudio" controls class="hidden"></audio>
+  <div class="note" id="speakNote">التسجيل هيتبعت تلقائيًا مع الامتحان لما تدوس إرسال. نزّل نسخة منه برضه من الزرار اللي هيظهر وخليها معاك احتياطي، ولو اتطلب منك ابعتها لمستر أحمد على الواتساب مع اسمك. لو المتصفح رفض فتح الميكروفون، سجّل إجابتك في رسالة صوتية على الواتساب وابعتها لمستر أحمد.</div>
+  <p><a id="recDownload" class="btn ghost small hidden" href="#" download>⬇ تنزيل التسجيل الصوتي</a></p>
+</section>
+
+<section class="card" style="text-align:center">
+  <p class="inst">راجع إجاباتك كويس قبل ما تبعت. بعد الإرسال مش هتقدر تعدّل.</p>
+  <button type="submit" class="btn" id="submitBtn">إرسال الامتحان ✅</button>
+</section>
+</form>
+
+<!-- DONE -->
+<section class="card hidden" id="done">
+  <div class="big">✅</div>
+  <h2>Your answers have been received ✅</h2>
+  <p dir="ltr">Mr Ahmed will review your exam and send your grade on WhatsApp.</p>
+  <div class="note" id="fallbackBox" style="display:none;text-align:right">
+    <p><strong>خطوة أخيرة مهمة:</strong> نزّل ملف إجاباتك وابعتُه لمستر أحمد على الواتساب، عشان إجاباتك توصله أكيد.</p>
+    <p><button type="button" class="btn navy small" id="dlAnswers">⬇ تنزيل ملف الإجابات</button>
+    <button type="button" class="btn ghost small" id="copySummary">نسخ ملخص الإجابات</button></p>
+  </div>
+  <div class="note" id="doneSpeakNote" style="text-align:right">خلي نسخة التسجيل الصوتي بتاع قسم التحدث معاك، ولو اتطلب منك ابعتها لمستر أحمد على الواتساب مع اسمك. بالتوفيق! 🌟</div>
+</section>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal" id="confirmModal">
+  <div class="box">
+    <h3 style="color:var(--navy)">تأكيد الإرسال</h3>
+    <p id="confirmText" style="line-height:1.9"></p>
+    <div class="row">
+      <button type="button" class="btn" id="confirmYes">أيوه، ابعت</button>
+      <button type="button" class="btn ghost" id="confirmNo">لأ، هراجع تاني</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= CONFIG =================
+   حط هنا لينك الـ Google Apps Script بعد ما تعمله (شوف ملف README).
+   لو فاضي، الطالب هينزّل ملف إجاباته ويبعته واتساب. */
+const SUBMIT_URL = "https://script.google.com/macros/s/AKfycbxEwIdxTXCiP3iPvf7eS6jSghlhuQKWzsrwSd1QFLBniO6Piou3dRItePNGfMXq_rUpyw/exec";
+const EXAM_MINUTES = 30;
+const MAX_PLAYS = 3;
+/* Speaking audio is sent base64-encoded inside the submission JSON.
+   Cap the raw recording so the POST stays well within Apps Script limits
+   (base64 adds ~33%). ~10 MB raw is roughly 15+ minutes of typical
+   MediaRecorder audio — far more than the speaking answer needs. */
+const MAX_SPEAKING_BYTES = 10 * 1024 * 1024;
+
+/* Listening dialogue — read aloud by the browser in two voices, never
+   shown to students. Simple A1 words around the target idioms. */
+const LISTENING_LINES = [
+ {who:"peter", text:"Bob, I have to break the news. Our shop sold very few chairs last month."},
+ {who:"bob",   text:"Oh no. Why, Peter?"},
+ {who:"peter", text:"People buy chairs from the big shop near us."},
+ {who:"bob",   text:"But their chairs cost an arm and a leg! One chair is five hundred dollars."},
+ {who:"peter", text:"Yes, they charge top dollar, but people still go there."},
+ {who:"bob",   text:"Their workers are strange. They never smile. They give me the creeps."},
+ {who:"peter", text:"I know. But our shop has no money now. We are about to go belly-up."},
+ {who:"bob",   text:"Please give me one week. I have a new idea. We can make good chairs for less money."},
+ {who:"peter", text:"OK, Bob. One week. Good luck."}
+];
+
+const SECTIONS = {
+listening: [
+ {q:"\"Break the news\" means ______.", o:["to tell bad news","to buy a chair","to close the shop","to smile"], a:0},
+ {q:"The chairs in the big shop cost an arm and a leg. They are ______.", o:["very cheap","very expensive","very small","very old"], a:1},
+ {q:"The big shop charges top dollar. This means ______.", o:["the prices are very low","the chairs are free","the prices are very high","the shop is closed"], a:2},
+ {q:"The workers give Bob the creeps. Bob feels ______.", o:["happy","hungry","tired","scared and uncomfortable"], a:3},
+ {q:"Peter says the shop is about to go belly-up. The shop ______.", o:["will close because it has no money","will sell more chairs","is very big","is new"], a:0}
+],
+reading: [
+ {q:"Sara is as sharp as a tack. She is ______.", o:["very slow","very clever","very angry","very tired"], a:1},
+ {q:"Sara saved the day. She ______.", o:["closed the shop","bought a chair","helped in a difficult time","went home"], a:2},
+ {q:"Bob's new plan was a real flop. The plan was ______.", o:["very good","very expensive","not successful","very funny"], a:2},
+ {q:"\"Go back to the drawing board\" means ______.", o:["start again with a new plan","go home","draw a picture","sell the chairs"], a:0},
+ {q:"Bob was afraid Peter would give him the ax. He was afraid Peter would ______.", o:["give him money","stop his job","help him","buy a chair"], a:1}
+]
+};
+const MARKS = {listening:5, reading:5}; // per question; writing 25 + speaking 25 marked by teacher
+
+let student = {name:"", phone:""};
+let playsUsed = 0, timerInt = null, secondsLeft = EXAM_MINUTES*60, timeUpWarned = false;
+let recordingBlob = null, mediaRecorder = null, recChunks = [];
+let lastPayload = null;
+
+const $ = id => document.getElementById(id);
+function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function renderMCQ(containerId, key){
+  const box = $(containerId);
+  SECTIONS[key].forEach((item,i)=>{
+    const div = document.createElement("div"); div.className="q en";
+    let html = `<p>${i+1}. ${esc(item.q)}</p>`;
+    item.o.forEach((opt,j)=>{
+      html += `<label class="opt"><input type="radio" name="${key}_${i}" value="${j}"><span>${esc(opt)}</span></label>`;
+    });
+    div.innerHTML = html; box.appendChild(div);
+  });
+}
+renderMCQ("listeningQs","listening");
+renderMCQ("readingQs","reading");
+
+
+/* Autosave: answers survive an accidental refresh / closed tab.
+   State goes to localStorage; the speaking recording blob goes to
+   IndexedDB. Everything is cleared after a successful submit. */
+const SAVE_KEY="lingoHausIdiomsExamAutosaveV1";
+let examStarted=false;
+function saveState(){
+  try{
+    const radios={};
+    document.querySelectorAll('input[type="radio"]:checked').forEach(r=>{radios[r.name]=r.value});
+    localStorage.setItem(SAVE_KEY,JSON.stringify({
+      started:examStarted,
+      name:$("sname").value, phone:$("sphone").value,
+      student:student, radios:radios,
+      writing:$("writing").value,
+      playsUsed:playsUsed, secondsLeft:secondsLeft,
+      savedAt:Date.now()
+    }));
+  }catch(e){}
+}
+function clearSaved(){
+  try{localStorage.removeItem(SAVE_KEY)}catch(e){}
+  idbDeleteRecording();
+}
+function idbOpen(){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open("lingoHausIdiomsExam",1);
+    req.onupgradeneeded=()=>{req.result.createObjectStore("files")};
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function idbSaveRecording(blob){
+  try{
+    const db=await idbOpen();
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction("files","readwrite");
+      tx.objectStore("files").put(blob,"speaking");
+      tx.oncomplete=resolve; tx.onerror=()=>reject(tx.error);
+    });
+    db.close();
+  }catch(e){}
+}
+async function idbLoadRecording(){
+  try{
+    const db=await idbOpen();
+    const blob=await new Promise((resolve,reject)=>{
+      const req=db.transaction("files","readonly").objectStore("files").get("speaking");
+      req.onsuccess=()=>resolve(req.result||null);
+      req.onerror=()=>reject(req.error);
+    });
+    db.close();
+    return blob;
+  }catch(e){return null}
+}
+async function idbDeleteRecording(){
+  try{
+    const db=await idbOpen();
+    await new Promise((resolve)=>{
+      const tx=db.transaction("files","readwrite");
+      tx.objectStore("files").delete("speaking");
+      tx.oncomplete=resolve; tx.onerror=resolve;
+    });
+    db.close();
+  }catch(e){}
+}
+async function restoreState(){
+  let saved=null;
+  try{saved=JSON.parse(localStorage.getItem(SAVE_KEY)||"null")}catch(e){}
+  if(!saved) return;
+  if(saved.name) $("sname").value=saved.name;
+  if(saved.phone) $("sphone").value=saved.phone;
+  if(!saved.started) return;
+  student=saved.student||{name:saved.name||"",phone:saved.phone||""};
+  examStarted=true;
+  Object.entries(saved.radios||{}).forEach(([name,val])=>{
+    const r=document.querySelector(`input[name="${name}"][value="${val}"]`);
+    if(r){r.checked=true;r.closest(".opt").classList.add("sel");}
+  });
+  if(saved.writing) $("writing").value=saved.writing;
+  playsUsed=saved.playsUsed||0;
+  $("playsLeft").textContent="المرات المتبقية: "+(MAX_PLAYS-playsUsed);
+  if(playsUsed>=MAX_PLAYS) $("playBtn").disabled=true;
+  if(typeof saved.secondsLeft==="number" && saved.secondsLeft>0) secondsLeft=saved.secondsLeft;
+  const blob=await idbLoadRecording();
+  if(blob && blob.size){
+    recordingBlob=blob;
+    const url=URL.createObjectURL(recordingBlob);
+    const a=$("recAudio"); a.src=url; a.classList.remove("hidden");
+    const dl=$("recDownload"); dl.href=url; dl.download=speakingFilename(); dl.classList.remove("hidden");
+    $("recstatus").textContent="تم استرجاع تسجيلك ✅ اسمعه، ولو عايز تعيد دوس «ابدأ التسجيل» تاني. التسجيل هيتبعت مع الامتحان.";
+  }
+  $("startCard").classList.add("hidden");
+  $("examForm").classList.remove("hidden");
+  $("topbar").style.display="flex";
+  updateProgress();
+  timerInt=setInterval(tick,1000); tick();
+}
+
+document.addEventListener("change", e=>{
+  if(e.target.type==="radio"){
+    document.querySelectorAll(`input[name="${e.target.name}"]`).forEach(r=>r.closest(".opt").classList.toggle("sel", r.checked));
+  }
+  updateProgress(); saveState();
+});
+document.addEventListener("input", ()=>{updateProgress(); saveState();});
+
+function answeredCount(){
+  let n=0, total=0;
+  ["listening","reading"].forEach(k=>SECTIONS[k].forEach((_,i)=>{total++; if(document.querySelector(`input[name="${k}_${i}"]:checked`)) n++;}));
+  total+=2; if($("writing").value.trim().split(/\s+/).filter(Boolean).length>=40) n++;
+  if(recordingBlob) n++;
+  return {n,total};
+}
+function updateProgress(){
+  const {n,total}=answeredCount();
+  const pct=Math.round(n/total*100);
+  $("prog").style.width=pct+"%"; $("progtext").textContent=pct+"%";
+  const wc=$("writing").value.trim().split(/\s+/).filter(Boolean).length;
+  $("wordcount").textContent=wc+" words";
+}
+
+$("startBtn").addEventListener("click", ()=>{
+  const name=$("sname").value.trim();
+  const phone=$("sphone").value.replace(/[\s-]/g,"");
+  const err=$("startErr");
+  if(name.split(/\s+/).filter(Boolean).length<2){err.textContent="من فضلك اكتب اسمك بالكامل.";err.style.display="block";return;}
+  if(!/^(\+?20|0)?1[0125][0-9]{8}$/.test(phone)){err.textContent="من فضلك اكتب رقم واتساب مصري صحيح، مثال: 01012345678";err.style.display="block";return;}
+  err.style.display="none";
+  student={name,phone}; examStarted=true; saveState();
+  $("startCard").classList.add("hidden");
+  $("examForm").classList.remove("hidden");
+  $("topbar").style.display="flex";
+  updateProgress();
+  timerInt=setInterval(tick,1000); tick();
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+function tick(){
+  if(secondsLeft>0) secondsLeft--;
+  if(secondsLeft%5===0) saveState();
+  const m=String(Math.floor(secondsLeft/60)).padStart(2,"0"), s=String(secondsLeft%60).padStart(2,"0");
+  $("timer").textContent=m+":"+s;
+  if(secondsLeft<=300) $("timer").classList.add("warn");
+  if(secondsLeft===0 && !timeUpWarned){timeUpWarned=true;alert("انتهى وقت الامتحان! راجع إجاباتك بسرعة وابعت الامتحان دلوقتي.");}
+}
+
+/* Listening: two browser voices (Peter lower, Bob higher), slow and clear */
+let listeningPlaying=false;
+$("playBtn").addEventListener("click", ()=>{
+  if(playsUsed>=MAX_PLAYS || listeningPlaying) return;
+  if(!("speechSynthesis" in window)){alert("المتصفح ده مش بيدعم تشغيل الصوت. جرّب متصفح تاني زي Chrome.");return;}
+  speechSynthesis.cancel();
+  const voices=speechSynthesis.getVoices().filter(v=>v.lang && v.lang.toLowerCase().startsWith("en"));
+  const male=voices.filter(v=>/male|david|daniel|guy|christopher|google uk english male/i.test(v.name));
+  const peterVoice=male[0]||voices[0];
+  const bobVoice=male.find(v=>v!==peterVoice)||voices.find(v=>v!==peterVoice)||peterVoice;
+  playsUsed++; saveState();
+  $("playsLeft").textContent="المرات المتبقية: "+(MAX_PLAYS-playsUsed);
+  if(playsUsed>=MAX_PLAYS) $("playBtn").disabled=true;
+  listeningPlaying=true; $("playBtn").disabled=true;
+  let idx=0;
+  const speakNext=()=>{
+    if(idx>=LISTENING_LINES.length){listeningPlaying=false; if(playsUsed<MAX_PLAYS) $("playBtn").disabled=false; return;}
+    const line=LISTENING_LINES[idx++];
+    const u=new SpeechSynthesisUtterance(line.text);
+    u.lang="en-US"; u.rate=0.82;
+    if(line.who==="peter"){u.pitch=0.75; if(peterVoice) u.voice=peterVoice;}
+    else{u.pitch=1.15; if(bobVoice) u.voice=bobVoice;}
+    u.onend=()=>setTimeout(speakNext,450);
+    u.onerror=()=>setTimeout(speakNext,450);
+    speechSynthesis.speak(u);
+  };
+  speakNext();
+});
+if("speechSynthesis" in window) speechSynthesis.getVoices();
+
+/* Speaking */
+function speakingExt(mime){
+  mime=(mime||"").toLowerCase();
+  if(mime.includes("mp4")||mime.includes("m4a")||mime.includes("aac")) return "m4a";
+  if(mime.includes("ogg")) return "ogg";
+  if(mime.includes("mpeg")||mime.includes("mp3")) return "mp3";
+  if(mime.includes("wav")) return "wav";
+  return "webm";
+}
+function speakingFilename(){
+  const safe=(student.name||"student").trim().replace(/[^\p{L}\p{N}]+/gu,"-").replace(/^-+|-+$/g,"")||"student";
+  return "idioms-speaking-"+safe+"."+speakingExt(recordingBlob?recordingBlob.type:"audio/webm");
+}
+function blobToBase64(blob){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const s=String(reader.result||"");
+      resolve(s.slice(s.indexOf(",")+1)); // strip data:...;base64, prefix
+    };
+    reader.onerror=()=>reject(reader.error||new Error("Could not read recording"));
+    reader.readAsDataURL(blob);
+  });
+}
+$("recBtn").addEventListener("click", async ()=>{
+  if(!navigator.mediaDevices || !window.MediaRecorder){
+    $("recstatus").textContent="المتصفح مش بيدعم التسجيل. سجّل رسالة صوتية على الواتساب وابعتها لمستر أحمد.";
+    return;
+  }
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    recChunks=[]; mediaRecorder=new MediaRecorder(stream);
+    mediaRecorder.ondataavailable=e=>{if(e.data.size)recChunks.push(e.data)};
+    mediaRecorder.onstop=()=>{
+      stream.getTracks().forEach(t=>t.stop());
+      recordingBlob=new Blob(recChunks,{type:mediaRecorder.mimeType||"audio/webm"});
+      idbSaveRecording(recordingBlob); saveState();
+      const url=URL.createObjectURL(recordingBlob);
+      const a=$("recAudio"); a.src=url; a.classList.remove("hidden");
+      const dl=$("recDownload"); dl.href=url;
+      dl.download=speakingFilename();
+      dl.classList.remove("hidden");
+      $("recstatus").textContent = recordingBlob.size>MAX_SPEAKING_BYTES
+        ? "⚠️ التسجيل طويل أوي ومش هيتبعت تلقائيًا مع الامتحان. نزّله وابعتُه لمستر أحمد على الواتساب مع اسمك، أو أعد التسجيل بإجابات أقصر."
+        : "تم التسجيل ✅ اسمعه، ولو عايز تعيد دوس «ابدأ التسجيل» تاني. التسجيل هيتبعت مع الامتحان.";
+      $("stopBtn").classList.add("hidden"); $("recBtn").classList.remove("hidden");
+      updateProgress();
+    };
+    mediaRecorder.start();
+    $("recstatus").textContent="🔴 جاري التسجيل... اتكلم دلوقتي";
+    $("recBtn").classList.add("hidden"); $("stopBtn").classList.remove("hidden");
+  }catch(e){
+    $("recstatus").textContent="مش قادرين نفتح الميكروفون. اسمح للمتصفح باستخدام الميكروفون، أو سجّل رسالة صوتية على الواتساب وابعتها لمستر أحمد.";
+  }
+});
+$("stopBtn").addEventListener("click", ()=>{ if(mediaRecorder && mediaRecorder.state!=="inactive") mediaRecorder.stop(); });
+
+/* Scoring (hidden from student) */
+function normalize(s){return s.normalize("NFKC").replace(/[\u200B-\u200D\u2060\uFEFF]/g,"").replace(/[’‘]/g,"'").toLowerCase().replace(/[.,!?;:'"]/g,"").replace(/\s+/g," ").trim()}
+function collect(){
+  const answers={}; let autoScore=0, autoMax=0;
+  ["listening","reading"].forEach(k=>{
+    answers[k]=SECTIONS[k].map((item,i)=>{
+      autoMax+=MARKS[k];
+      const sel=document.querySelector(`input[name="${k}_${i}"]:checked`);
+      const val=sel?parseInt(sel.value,10):null;
+      if(val===item.a) autoScore+=MARKS[k];
+      return {q:item.q, answer:val===null?"":item.o[val], correctAnswer:item.o[item.a], correct:val===item.a};
+    });
+  });
+  answers.mcq=[]; answers.correction=[];
+  answers.writing=$("writing").value.trim();
+  answers.writingWordCount=answers.writing?answers.writing.split(/\s+/).filter(Boolean).length:0;
+  answers.speakingRecorded=!!recordingBlob;
+  return {answers,autoScore,autoMax};
+}
+
+$("examForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const {n,total}=answeredCount();
+  const un=total-n;
+  const wc=$("writing").value.trim().split(/\s+/).filter(Boolean).length;
+  const missing=[];
+  if(wc===0) missing.push("📝 <strong>الكتابة (Writing)</strong> فاضية خالص — عليها <strong>25 درجة</strong>");
+  else if(wc<50) missing.push(`📝 <strong>الكتابة (Writing)</strong> قصيرة أوي (${wc} كلمة بس، والمطلوب 50–70 كلمة) — عليها <strong>25 درجة</strong>`);
+  if(!recordingBlob) missing.push("🎙️ <strong>التحدث (Speaking)</strong> من غير تسجيل — عليه <strong>25 درجة</strong>");
+  let msg;
+  if(missing.length){
+    msg=`⚠️ استنى قبل ما تبعت!<br>${missing.join("<br>")}<br>لو بعت كده هتخسر الدرجات دي. ارجع كمّلهم الأول، ولا متأكد إنك عايز تبعت الامتحان كده؟`;
+  }else if(un>0){
+    msg=`لسه فيه <strong>${un}</strong> سؤال من غير إجابة. متأكد إنك عايز تبعت الامتحان كده؟`;
+  }else{
+    msg="جاوبت على كل الأسئلة. متأكد إنك عايز تبعت الامتحان؟";
+  }
+  $("confirmText").innerHTML=msg;
+  $("confirmModal").style.display="flex";
+});
+$("confirmNo").addEventListener("click", ()=>$("confirmModal").style.display="none");
+$("confirmYes").addEventListener("click", async ()=>{
+  $("confirmModal").style.display="none";
+  $("submitBtn").disabled=true; $("submitBtn").textContent="جاري الإرسال...";
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+  const {answers,autoScore,autoMax}=collect();
+  lastPayload={
+    exam:"Lingo Haus Idioms Exam — Bob's Day at Work (Lesson 1)",
+    submissionId:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"sub-"+Date.now()+"-"+Math.random().toString(36).slice(2,10),
+    studentName:student.name, whatsapp:student.phone,
+    submittedAt:new Date().toISOString(),
+    autoScore:autoScore, autoMax:autoMax,
+    answers:answers,
+    speakingAudio:null,
+    speakingAudioIncluded:false,
+    speakingTooLarge:!!(recordingBlob&&recordingBlob.size>MAX_SPEAKING_BYTES)
+  };
+  let sent=false;
+  if(SUBMIT_URL){
+    /* Attach the speaking recording (base64) so it reaches the teacher with
+       the answers. Skipped if there is no recording, it exceeds the size
+       cap, or encoding fails — the download/WhatsApp fallback still applies. */
+    if(recordingBlob && !lastPayload.speakingTooLarge){
+      try{
+        lastPayload.speakingAudio={
+          filename:speakingFilename(),
+          mimeType:recordingBlob.type||"audio/webm",
+          sizeBytes:recordingBlob.size,
+          base64:await blobToBase64(recordingBlob)
+        };
+        lastPayload.speakingAudioIncluded=true;
+      }catch(e){ lastPayload.speakingAudio=null; lastPayload.speakingAudioIncluded=false; }
+    }
+    try{
+      await fetch(SUBMIT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(lastPayload)});
+      sent=true;
+    }catch(e){ sent=false; }
+  }
+  clearInterval(timerInt);
+  if(sent) clearSaved();
+  $("examForm").classList.add("hidden");
+  $("topbar").style.display="none";
+  $("done").classList.remove("hidden");
+  if(!sent) $("fallbackBox").style.display="block";
+  if(sent && lastPayload.speakingAudioIncluded){
+    $("doneSpeakNote").textContent="تسجيلك الصوتي اتبعت مع الامتحان ✅ بالتوفيق! 🌟";
+  }else if(lastPayload.speakingTooLarge || (recordingBlob && !sent)){
+    $("doneSpeakNote").textContent="متنساش تبعت التسجيل الصوتي بتاع قسم التحدث لمستر أحمد على الواتساب مع اسمك. بالتوفيق! 🌟";
+  }
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+
+function summaryText(){
+  if(!lastPayload) return "";
+  const p=lastPayload; let t=`${p.exam}\nName: ${p.studentName}\nWhatsApp: ${p.whatsapp}\nSubmitted: ${p.submittedAt}\n\n`;
+  ["listening","reading"].forEach(k=>{
+    t+=k.toUpperCase()+"\n";
+    p.answers[k].forEach((a,i)=>{t+=`${i+1}. ${a.q}\n   Answer: ${a.answer||"(no answer)"}\n`;});
+    t+="\n";
+  });
+  t+="WRITING\n"+(p.answers.writing||"(no answer)")+"\n\n";
+  t+="SPEAKING recorded in browser: "+(p.answers.speakingRecorded
+    ? (p.speakingAudioIncluded?"yes (audio included in submission)":"yes (audio file sent separately on WhatsApp)")
+    : "no")+"\n";
+  return t;
+}
+$("dlAnswers").addEventListener("click", ()=>{
+  const blob=new Blob([summaryText()],{type:"text/plain;charset=utf-8"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="idioms-exam-answers-"+student.name.replace(/\s+/g,"-")+".txt";
+  a.click();
+});
+$("copySummary").addEventListener("click", async ()=>{
+  try{await navigator.clipboard.writeText(summaryText());alert("اتنسخ الملخص ✅ الصقه في رسالة واتساب لمستر أحمد.");}
+  catch(e){alert("النسخ ما اشتغلش، نزّل ملف الإجابات بدل كده.");}
+});
+
+restoreState();
+</script>
+</body>
+</html>
