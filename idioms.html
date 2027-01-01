@@ -57,6 +57,8 @@ audio{width:100%;margin-top:10px}
 #done .big{font-size:52px}
 #done h2{color:var(--ok);direction:ltr}
 #done p{line-height:1.9;font-size:16.5px}
+.missing{outline:3px solid #b3261e!important;outline-offset:3px;background:#fdecea!important;border-radius:12px}
+#missingMsg{display:none;background:#fdecea;border:1.5px solid #b3261e;color:#7a1710;border-radius:12px;padding:14px 16px;margin:0 0 16px;line-height:1.9;font-weight:700;text-align:right}
 .note{background:#fff8ec;border:1px dashed var(--orange);border-radius:10px;padding:12px 14px;font-size:14.5px;line-height:1.8;margin-top:14px}
 @media(max-width:560px){header h1{font-size:25px}.card{padding:16px 14px}}
 </style>
@@ -78,7 +80,7 @@ audio{width:100%;margin-top:10px}
 <!-- START -->
 <section class="card" id="startCard">
   <h2>بيانات الطالب</h2>
-  <p class="inst">اكتب اسمك ورقم الواتساب بتاعك، وبعدين دوس «ابدأ الامتحان». الامتحان فيه 4 أقسام: استماع وقراءة وكتابة وتحدث، وكل قسم عليه 25 درجة. الوقت 30 دقيقة.</p>
+  <p class="inst">اكتب اسمك ورقم الواتساب بتاعك، وبعدين دوس «ابدأ الامتحان». الامتحان فيه 4 أقسام: استماع وقراءة وكتابة وتحدث، وكل قسم عليه 25 درجة. الوقت 30 دقيقة. <strong>حل كل الأسئلة إجباري، ومش هتقدر تبعت الامتحان غير لما تجاوب على كل الأسئلة وتسجّل التحدث.</strong></p>
   <label class="f" for="sname">الاسم بالكامل</label>
   <input type="text" id="sname" autocomplete="name" placeholder="مثال: أحمد محمد علي">
   <label class="f" for="sphone">رقم الواتساب</label>
@@ -114,7 +116,7 @@ audio{width:100%;margin-top:10px}
 </section>
 
 <!-- WRITING -->
-<section class="card">
+<section class="card" id="writingSection">
   <h2>📝 القسم الثالث: الكتابة <span class="tag">Writing</span></h2>
   <p class="inst en" style="direction:ltr;text-align:left">Write about your day at work or at school (<strong>50–70 words</strong>). Use <strong>all five idioms</strong> in the word bank. You can start like this: <em>Today was a long day. After all, ...</em> / <em>At least ...</em> / <em>There is no point in ...</em> / <em>I made up my mind to ...</em> / <em>Let's talk this over.</em></p>
   <div class="wordbank"><span>talk this over</span><span>after all</span><span>no point in</span><span>make up my mind</span><span>at least</span></div>
@@ -123,7 +125,7 @@ audio{width:100%;margin-top:10px}
 </section>
 
 <!-- SPEAKING -->
-<section class="card">
+<section class="card" id="speakingSection">
   <h2>🎙️ القسم الرابع: التحدث <span class="tag">Speaking</span></h2>
   <p class="inst">سجّل صوتك بالإنجليزي من 45 ثانية لدقيقة. اتكلم بهدوء ووضوح، واستخدم على الأقل 3 idioms من الخمسة اللي تحت.</p>
   <div class="passage en">
@@ -143,6 +145,7 @@ audio{width:100%;margin-top:10px}
 </section>
 
 <section class="card" style="text-align:center">
+  <div id="missingMsg" role="alert"></div>
   <p class="inst">راجع إجاباتك كويس قبل ما تبعت. بعد الإرسال مش هتقدر تعدّل.</p>
   <button type="submit" class="btn" id="submitBtn">إرسال الامتحان ✅</button>
 </section>
@@ -219,7 +222,7 @@ function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt
 function renderMCQ(containerId, key){
   const box = $(containerId);
   SECTIONS[key].forEach((item,i)=>{
-    const div = document.createElement("div"); div.className="q en";
+    const div = document.createElement("div"); div.className="q en"; div.id="q-"+key+"-"+i;
     let html = `<p>${i+1}. ${esc(item.q)}</p>`;
     item.o.forEach((opt,j)=>{
       html += `<label class="opt"><input type="radio" name="${key}_${i}" value="${j}"><span>${esc(opt)}</span></label>`;
@@ -313,7 +316,7 @@ async function restoreState(){
   playsUsed=saved.playsUsed||0;
   $("playsLeft").textContent="المرات المتبقية: "+(MAX_PLAYS-playsUsed);
   if(playsUsed>=MAX_PLAYS) $("playBtn").disabled=true;
-  if(typeof saved.secondsLeft==="number" && saved.secondsLeft>0) secondsLeft=saved.secondsLeft;
+  if(typeof saved.secondsLeft==="number" && saved.secondsLeft>=0){secondsLeft=saved.secondsLeft; if(secondsLeft===0) timeUpWarned=true;}
   const blob=await idbLoadRecording();
   if(blob && blob.size){
     recordingBlob=blob;
@@ -333,9 +336,9 @@ document.addEventListener("change", e=>{
   if(e.target.type==="radio"){
     document.querySelectorAll(`input[name="${e.target.name}"]`).forEach(r=>r.closest(".opt").classList.toggle("sel", r.checked));
   }
-  updateProgress(); saveState();
+  refreshMissingHighlights(); updateProgress(); saveState();
 });
-document.addEventListener("input", ()=>{updateProgress(); saveState();});
+document.addEventListener("input", ()=>{refreshMissingHighlights(); updateProgress(); saveState();});
 
 function answeredCount(){
   let n=0, total=0;
@@ -373,7 +376,7 @@ function tick(){
   const m=String(Math.floor(secondsLeft/60)).padStart(2,"0"), s=String(secondsLeft%60).padStart(2,"0");
   $("timer").textContent=m+":"+s;
   if(secondsLeft<=300) $("timer").classList.add("warn");
-  if(secondsLeft===0 && !timeUpWarned){timeUpWarned=true;alert("انتهى وقت الامتحان! راجع إجاباتك بسرعة وابعت الامتحان دلوقتي.");}
+  if(secondsLeft===0 && !timeUpWarned){timeUpWarned=true;alert("انتهى وقت الامتحان! مش هيتبعت لوحده. كمّل كل الأسئلة وسجّل التحدث، وبعدين دوس إرسال.");}
 }
 
 /* Listening: recorded dialogue (embedded audio), max 3 plays */
@@ -448,7 +451,7 @@ $("recBtn").addEventListener("click", async ()=>{
         ? "⚠️ التسجيل طويل أوي ومش هيتبعت تلقائيًا مع الامتحان. نزّله وابعتُه لمستر أحمد على الواتساب مع اسمك، أو أعد التسجيل بإجابات أقصر."
         : "تم التسجيل ✅ اسمعه، ولو عايز تعيد دوس «ابدأ التسجيل» تاني. التسجيل هيتبعت مع الامتحان.";
       $("stopBtn").classList.add("hidden"); $("recBtn").classList.remove("hidden");
-      updateProgress();
+      refreshMissingHighlights(); updateProgress();
     };
     mediaRecorder.start();
     $("recstatus").textContent="🔴 جاري التسجيل... اتكلم دلوقتي";
@@ -479,29 +482,51 @@ function collect(){
   return {answers,autoScore,autoMax};
 }
 
+/* Mandatory completion: Ahmed's rule (2027-01-02) — every question must
+   be answered before submission. No "submit anyway" path. */
+function findMissing(){
+  const missing=[];
+  [["listening","الاستماع (Listening)"],["reading","القراءة (Reading)"]].forEach(([key,label])=>{
+    SECTIONS[key].forEach((_,i)=>{
+      if(!document.querySelector(`input[name="${key}_${i}"]:checked`))
+        missing.push({label:`سؤال ${label} رقم ${i+1}`, el:$("q-"+key+"-"+i)});
+    });
+  });
+  if(!$("writing").value.trim())
+    missing.push({label:"قسم الكتابة (Writing) — اكتب إجابتك", el:$("writingSection")});
+  if(!recordingBlob)
+    missing.push({label:"قسم التحدث (Speaking) — سجّل صوتك", el:$("speakingSection")});
+  return missing;
+}
+function refreshMissingHighlights(){
+  const still=new Set(findMissing().map(m=>m.el));
+  document.querySelectorAll(".missing").forEach(el=>{ if(!still.has(el)) el.classList.remove("missing"); });
+  if(still.size===0) $("missingMsg").style.display="none";
+}
+function blockIfIncomplete(){
+  const missing=findMissing();
+  document.querySelectorAll(".missing").forEach(el=>el.classList.remove("missing"));
+  if(!missing.length){ $("missingMsg").style.display="none"; return false; }
+  missing.forEach(m=>{ if(m.el) m.el.classList.add("missing"); });
+  const box=$("missingMsg");
+  box.innerHTML="⚠️ لسه ما خلصتش الامتحان، ومش هينفع تبعته غير لما تحل كل الأسئلة. ناقصك:<br>"+
+    missing.map(m=>"• "+m.label).join("<br>")+"<br>كمّل اللي ناقص وبعدين دوس إرسال تاني.";
+  box.style.display="block";
+  const first=missing[0].el;
+  if(first) first.scrollIntoView({behavior:"smooth",block:"center"});
+  return true;
+}
+
 $("examForm").addEventListener("submit", e=>{
   e.preventDefault();
-  const {n,total}=answeredCount();
-  const un=total-n;
-  const wc=$("writing").value.trim().split(/\s+/).filter(Boolean).length;
-  const missing=[];
-  if(wc===0) missing.push("📝 <strong>الكتابة (Writing)</strong> فاضية خالص — عليها <strong>25 درجة</strong>");
-  else if(wc<50) missing.push(`📝 <strong>الكتابة (Writing)</strong> قصيرة أوي (${wc} كلمة بس، والمطلوب 50–70 كلمة) — عليها <strong>25 درجة</strong>`);
-  if(!recordingBlob) missing.push("🎙️ <strong>التحدث (Speaking)</strong> من غير تسجيل — عليه <strong>25 درجة</strong>");
-  let msg;
-  if(missing.length){
-    msg=`⚠️ استنى قبل ما تبعت!<br>${missing.join("<br>")}<br>لو بعت كده هتخسر الدرجات دي. ارجع كمّلهم الأول، ولا متأكد إنك عايز تبعت الامتحان كده؟`;
-  }else if(un>0){
-    msg=`لسه فيه <strong>${un}</strong> سؤال من غير إجابة. متأكد إنك عايز تبعت الامتحان كده؟`;
-  }else{
-    msg="جاوبت على كل الأسئلة. متأكد إنك عايز تبعت الامتحان؟";
-  }
-  $("confirmText").innerHTML=msg;
+  if(blockIfIncomplete()) return;
+  $("confirmText").innerHTML="جاوبت على كل الأسئلة. متأكد إنك عايز تبعت الامتحان؟";
   $("confirmModal").style.display="flex";
 });
 $("confirmNo").addEventListener("click", ()=>$("confirmModal").style.display="none");
 $("confirmYes").addEventListener("click", async ()=>{
   $("confirmModal").style.display="none";
+  if(blockIfIncomplete()) return;
   $("submitBtn").disabled=true; $("submitBtn").textContent="جاري الإرسال...";
   listeningAudio.pause();
   const {answers,autoScore,autoMax}=collect();
